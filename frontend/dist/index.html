@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocBridge</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img class="logo" src="./appicon.png" alt="" aria-hidden="true" />
+        <div class="brand-text">
+          <h1>DocBridge</h1>
+          <p data-i18n="app.subtitle">Markdown 与 Word / PDF 的本地双向转换</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="engines" id="engines"></div>
+
+        <div class="lang">
+          <button class="lang-trigger" id="langTrigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <svg class="globe" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <circle cx="10" cy="10" r="7.2" />
+              <path d="M2.8 10h14.4" />
+              <path d="M10 2.8c2.1 2 3.2 4.5 3.2 7.2s-1.1 5.2-3.2 7.2c-2.1-2-3.2-4.5-3.2-7.2S7.9 4.8 10 2.8z" />
+            </svg>
+            <span id="langCurrent">简体中文</span>
+            <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M2.5 4.5 6 8l3.5-3.5" />
+            </svg>
+          </button>
+          <div class="lang-menu" id="langMenu" role="listbox" hidden></div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab is-active" role="tab" data-panel="forward" data-i18n="nav.forward">Markdown → 文档</button>
+      <button class="tab" role="tab" data-panel="reverse" data-i18n="nav.reverse">文档 → Markdown</button>
+    </nav>
+
+    <main class="content">
+      <section class="panel is-active" id="panel-forward" role="tabpanel">
+        <div class="notice" id="engineNotice" hidden></div>
+
+        <div class="card editor">
+          <div class="card-head">
+            <span class="card-title" data-i18n="editor.title">Markdown 内容</span>
+            <span class="counter" id="counter">0 字符</span>
+          </div>
+          <textarea id="markdown" spellcheck="false" data-i18n-placeholder="editor.placeholder" placeholder="在此粘贴 AI 产出的 Markdown 文档…"></textarea>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <span class="field-label" data-i18n="format.label">输出格式</span>
+            <div class="segmented" id="format">
+              <label class="segment">
+                <input type="radio" name="format" value="docx" checked />
+                <span class="segment-body"><strong>Word</strong><small>.docx</small></span>
+              </label>
+              <label class="segment">
+                <input type="radio" name="format" value="pdf" />
+                <span class="segment-body"><strong>PDF</strong><small>.pdf</small></span>
+              </label>
+              <label class="segment">
+                <input type="radio" name="format" value="html" />
+                <span class="segment-body"><strong>HTML</strong><small>.html</small></span>
+              </label>
+              <label class="segment">
+                <input type="radio" name="format" value="epub" />
+                <span class="segment-body"><strong>EPUB</strong><small>.epub</small></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="field-label"><span data-i18n="asset.label">图片资源目录</span><em data-i18n="asset.optional">可选</em></span>
+            <div class="path-row">
+              <input id="assetDir" type="text" readonly data-i18n-placeholder="asset.placeholder" placeholder="未指定，使用程序工作目录" />
+              <button class="btn ghost" id="pickAsset" type="button" data-i18n="asset.pick">选择</button>
+              <button class="btn ghost icon" id="clearAsset" type="button" data-i18n-title="asset.clear" title="清除资源目录" hidden>×</button>
+            </div>
+            <p class="field-hint" data-i18n="asset.hint">Markdown 中 ./img.png 这类相对路径的查找基准。</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="field-label" data-i18n="output.label">默认保存目录</span>
+          <div class="path-row">
+            <input id="outputDir" type="text" readonly data-i18n-placeholder="output.placeholder" placeholder="未指定，每次转换时选择" />
+            <button class="btn ghost" id="pickOutput" type="button" data-i18n="output.change">更改</button>
+          </div>
+          <p class="field-hint" data-i18n="output.hint">已设置目录时，点击转换会直接保存到该目录；未设置时仍会弹出保存对话框。</p>
+        </div>
+
+        <button class="btn primary" id="convertForward" type="button">
+          <span class="spinner" hidden></span><span class="label" data-i18n="action.forward">开始转换</span>
+        </button>
+      </section>
+
+      <section class="panel" id="panel-reverse" role="tabpanel" hidden>
+        <button class="dropzone" id="pickDoc" type="button">
+          <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 3h7l4 4v14H7z" />
+            <path d="M14 3v4h4" />
+            <path d="M10 12h4M10 16h4" />
+          </svg>
+          <span class="dz-title" id="docName" data-i18n="reverse.pickTitle">选择一个文档文件</span>
+          <span class="dz-sub" id="docSub" data-i18n="reverse.pickSub">支持 Word、PDF、PowerPoint、Excel、HTML、EPUB 与 CSV</span>
+        </button>
+
+        <div class="card">
+          <span class="field-label" data-i18n="output.label">默认保存目录</span>
+          <div class="path-row">
+            <input id="outputDir2" type="text" readonly data-i18n-placeholder="output.placeholder" placeholder="未指定，每次转换时选择" />
+            <button class="btn ghost" id="pickOutput2" type="button" data-i18n="output.change">更改</button>
+          </div>
+          <p class="field-hint" data-i18n="reverse.hint">PDF 只做文本提取，扫描件或纯图片 PDF 会提示无文本层。</p>
+        </div>
+
+        <button class="btn primary" id="convertReverse" type="button">
+          <span class="spinner" hidden></span><span class="label" data-i18n="action.reverse">转换为 Markdown</span>
+        </button>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <span class="status-dot" id="statusDot"></span>
+      <span class="status-text" id="statusText" data-i18n="status.ready">就绪</span>
+      <span class="status-path" id="statusPath"></span>
+      <span class="warnings" id="warnings" hidden></span>
+      <span class="status-credit">
+        <span data-i18n="footer.author">作者：MountainGao</span>
+        <span class="status-sep" aria-hidden="true">·</span>
+        <span data-i18n="footer.copyright">© 2026 MountainGao · MIT 开源协议</span>
+        <span class="status-sep" aria-hidden="true">·</span>
+        <a class="status-link" href="https://github.com/mountaingao/go-docbridge" data-external>GitHub</a>
+      </span>
+      <span class="version" id="appVersion"></span>
+    </footer>
+  </div>
+
+  <script src="./i18n.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
