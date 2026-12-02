@@ -78,6 +78,26 @@ export namespace wails {
 	        this.inputPath = source["inputPath"];
 	    }
 	}
+	export class ConvertImageDTO {
+	    inputPath: string;
+	    format: string;
+	    width: number;
+	    height: number;
+	    scale: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new ConvertImageDTO(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.inputPath = source["inputPath"];
+	        this.format = source["format"];
+	        this.width = source["width"];
+	        this.height = source["height"];
+	        this.scale = source["scale"];
+	    }
+	}
 	export class ConvertMarkdownDTO {
 	    markdown: string;
 	    format: string;
@@ -95,6 +115,30 @@ export namespace wails {
 	    }
 	}
 	
+	export class ImageResultDTO {
+	    outputPaths: string[];
+	    outputDir: string;
+	    format: string;
+	    count: number;
+	    warnings: string[];
+	    errorCode?: string;
+	    errorMessage?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ImageResultDTO(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.outputPaths = source["outputPaths"];
+	        this.outputDir = source["outputDir"];
+	        this.format = source["format"];
+	        this.count = source["count"];
+	        this.warnings = source["warnings"];
+	        this.errorCode = source["errorCode"];
+	        this.errorMessage = source["errorMessage"];
+	    }
+	}
 	export class PickedFileDTO {
 	    path: string;
 	    name: string;

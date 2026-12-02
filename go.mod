@@ -4,7 +4,9 @@ go 1.25.0
 
 require (
 	github.com/conductor-oss/markitdown v0.0.1
+	github.com/gen2brain/webp v0.5.5
 	github.com/wailsapp/wails/v2 v2.13.0
+	golang.org/x/image v0.40.0
 )
 
 require (
@@ -14,6 +16,7 @@ require (
 	github.com/PuerkitoBio/goquery v1.8.0 // indirect
 	github.com/andybalholm/cascadia v1.3.3 // indirect
 	github.com/bep/debounce v1.2.1 // indirect
+	github.com/ebitengine/purego v0.8.3 // indirect
 	github.com/extrame/ole2 v0.0.0-20160812065207-d69429661ad7 // indirect
 	github.com/extrame/xls v0.0.1 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.8 // indirect

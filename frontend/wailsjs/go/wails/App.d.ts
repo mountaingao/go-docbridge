@@ -8,8 +8,14 @@ export function ChooseOutputDirectory():Promise<string>;
 
 export function ConvertDocument(arg1:wails.ConvertDocumentDTO):Promise<wails.ResultDTO>;
 
+export function ConvertImage(arg1:wails.ConvertImageDTO):Promise<wails.ImageResultDTO>;
+
 export function ConvertMarkdown(arg1:wails.ConvertMarkdownDTO):Promise<wails.ResultDTO>;
 
 export function GetBootstrap():Promise<wails.BootstrapDTO>;
 
 export function PickDocument():Promise<wails.PickedFileDTO>;
+
+export function PickImageDirectory():Promise<wails.PickedFileDTO>;
+
+export function PickImageFile():Promise<wails.PickedFileDTO>;

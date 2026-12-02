@@ -2,7 +2,7 @@
 
 # DocBridge
 
-**Lokaler Dokumentkonverter mit Datenschutzfokus: Markdown ↔ Word / PDF / HTML / EPUB**
+**Lokaler Konverter mit Datenschutzfokus für Markdown, Dokumente und Bilder**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja-JP.md) · [Deutsch](README.de-DE.md)
 
@@ -13,12 +13,13 @@
 
 </div>
 
-DocBridge ist eine Desktop-Anwendung als einzelne Datei, gebaut mit Go und Wails v2. Sie verwandelt von KI erzeugtes Markdown in saubere Word-, PDF-, HTML- und EPUB-Dokumente und konvertiert bestehende Office-Dokumente zurück in Markdown. Alles läuft lokal – kein Upload, kein Konto, keine Telemetrie.
+DocBridge ist eine Desktop-Anwendung als einzelne Datei, gebaut mit Go und Wails v2. Sie verwandelt von KI erzeugtes Markdown in saubere Word-, PDF-, HTML- und EPUB-Dokumente, konvertiert bestehende Office-Dokumente zurück in Markdown und wandelt SVG-/PNG-/JPG-/WebP-Bilder um. Alles läuft lokal – kein Upload, kein Konto, keine Telemetrie.
 
 ## Funktionen
 
 - **Markdown → Word / PDF / HTML / EPUB**: Überschriften, Listen, Tabellen, Codeblöcke und Links bleiben erhalten; Mermaid-Diagramme werden als Bilder eingebettet.
 - **Dokumente → Markdown**: Unterstützt Word, PDF, PowerPoint, Excel, HTML, EPUB und CSV.
+- **Bildkonvertierung**: SVG zu PNG (Rendering mit lokalem Chrome / Edge, Transparenz bleibt erhalten), PNG / JPG / WebP untereinander; optional Breite, Höhe oder Skalierung, dazu Stapelverarbeitung ganzer Ordner. Ergebnisse landen neben dem Quellbild.
 - **Diagrammfreundlich**: `mermaid`-Blöcke werden mit lokalem Chrome / Edge gerendert und als Bild eingefügt.
 - **Besseres Word-Layout**: Tabellen nutzen die volle Textbreite mit inhaltsabhängigen Spaltenbreiten, Diagramme bleiben bei ihrer Überschrift.
 - **Intelligente Dateinamen**: Der Dateiname folgt dem Dokumenttitel (Front-Matter `title`, erste Überschrift oder Setext-Titel); gleiche Namen erhalten eine Nummer.
@@ -32,10 +33,12 @@ DocBridge ist eine Desktop-Anwendung als einzelne Datei, gebaut mit Go und Wails
 | --- | --- |
 | Markdown → | Word `.docx`, PDF `.pdf`, HTML `.html`, EPUB `.epub` |
 | → Markdown | Word `.docx`, PDF `.pdf`, PowerPoint `.pptx`, Excel `.xlsx` / `.xls`, HTML `.html` / `.htm`, EPUB `.epub`, CSV `.csv` |
+| Bilder | SVG `.svg` → PNG `.png`; PNG `.png`, JPG `.jpg` und WebP `.webp` untereinander |
 
 Einschränkungen:
 
 - PDF-Import extrahiert nur die **Textebene** – gescannte bzw. reine Bild-PDFs enthalten keinen Text, OCR ist nicht enthalten.
+- SVG-Rendering erfordert Chrome / Chromium / Edge; ohne Browser meldet die App, dass nicht gerendert werden kann.
 - Verschlüsselte oder passwortgeschützte Dateien werden nicht unterstützt.
 - Remote-Bilder (`http(s)://`) werden nicht geladen; nur lokale Bilder werden eingebettet.
 
@@ -68,6 +71,13 @@ Für Mermaid-Diagramme Chrome / Chromium / Edge installieren. Ohne Browser werde
 1. Tab **Dokument → Markdown** öffnen.
 2. Datei wählen und **In Markdown konvertieren** klicken: Ist ein Standardordner festgelegt, wird direkt dorthin gespeichert; andernfalls den Speicherort wählen.
 
+**Bildkonvertierung**
+
+1. Tab **Bildkonvertierung** öffnen und ein einzelnes Bild wählen oder **Ordner auswählen** für die Stapelverarbeitung (Unterordner werden nicht durchsucht).
+2. Zielformat wählen (PNG / JPG / WebP); SVG zu PNG behält die Transparenz.
+3. Optional Breite, Höhe oder Skalierung angeben: leer lassen für Originalgröße, eine Seite skaliert proportional, die Skalierung multipliziert das Ergebnis.
+4. **Konvertieren** klicken – die Ergebnisse werden neben dem Quellbild gespeichert, bei Namensgleichheit mit Nummer.
+
 ## Aus dem Quellcode bauen
 
 Voraussetzungen: Go 1.25+, [Wails CLI v2](https://wails.io/docs/gettingstarted/installation), WebView2 Runtime.
@@ -89,7 +99,7 @@ Das Binary liegt unter `build/bin/DocBridge.exe`. Das Frontend besteht aus reine
 
 ### Versionsverwaltung
 
-`VERSION` ist die einzige Versionsquelle (aktuell `0.9.0`). Sie wird in die App eingebettet (Anzeige in der Statusleiste) und mit `wails.json` synchronisiert, woraus die Versionsinformationen für exe/Installer stammen. `build.ps1` erhöht bei jedem Build die Patch-Nummer:
+`VERSION` ist die einzige Versionsquelle (aktuell `0.9.4`). Sie wird in die App eingebettet (Anzeige in der Statusleiste) und mit `wails.json` synchronisiert, woraus die Versionsinformationen für exe/Installer stammen. `build.ps1` erhöht bei jedem Build die Patch-Nummer:
 
 ```powershell
 .\build.ps1                 # x.y.z -> x.y.(z+1), baut DocBridge.exe
@@ -121,12 +131,13 @@ DocBridge folgt einer hexagonalen Architektur (Ports & Adapter), sodass Konverti
 ```
 internal/domain      Use Cases: Ablauf, Validierung, Standard-Dateinamen
 internal/ports       Ausgangs-Interfaces (Konverter, Dialoge, Schreiben, Einstellungen)
-internal/engines     Adapter: md2 (CLI) und markitdown (reines Go)
+internal/engines     Adapter: md2 (CLI), markitdown (reines Go) und imageconv (SVG-Rendering + Bitmap-Codecs)
 internal/adapters    Wails-Bindings, native Dialoge, Dateisystem, Einstellungen
 ```
 
 - `domain` importiert weder Wails noch konkrete Engines.
 - `md2` wird als CLI über `os/exec` aufgerufen; `markitdown` ist als Bibliothek eingebettet.
+- `imageconv` erzeugt Screenshots von SVG über Headless-Chrome/Edge, Bitmaps werden in reinem Go kodiert; WebP nutzt `gen2brain/webp` (ohne CGo).
 - Die erzeugte `.docx` wird einmal nachbearbeitet, um Spaltenbreiten zu verbessern und Diagramme bei ihren Überschriften zu halten.
 
 ## Datenschutz
@@ -160,6 +171,7 @@ DocBridge steht auf den Schultern hervorragender Open-Source-Projekte:
 | [Chroma](https://github.com/alecthomas/chroma) | Syntax-Highlighting in erzeugten Dokumenten | MIT |
 | [PDFium / go-pdfium](https://github.com/klippa-app/go-pdfium) | PDF-Textextraktion (WASM-Build) | MIT / BSD-3-Clause |
 | [Excelize](https://github.com/xuri/excelize) | Excel-Parsing für markitdown | BSD-3-Clause |
+| [gen2brain/webp](https://github.com/gen2brain/webp) | WebP-Kodierung/-Dekodierung (ohne CGo) | MIT |
 
 Schriftarten, Icons und Diagramm-Rendering nutzen die WebView2-/Chrome-Engine des Systems. Die vollständige Abhängigkeitsliste steht in `go.sum`, die vollständigen Lizenztexte in den jeweiligen Repositories.
 

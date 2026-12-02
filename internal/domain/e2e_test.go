@@ -9,6 +9,7 @@ import (
 
 	"docbridge/internal/adapters/config"
 	"docbridge/internal/adapters/filesystem"
+	"docbridge/internal/engines/imageconv"
 	markitdownengine "docbridge/internal/engines/markitdown"
 	md2engine "docbridge/internal/engines/md2"
 )
@@ -29,6 +30,7 @@ func TestEndToEndMarkdownRoundTrip(t *testing.T) {
 		md2engine.NewHTMLConverter(runner),
 		md2engine.NewEPUBConverter(runner),
 		markitdownengine.New(),
+		imageconv.New(),
 		picker,
 		filesystem.NewWriter(),
 		config.NewStoreAt(filepath.Join(dir, "config.json")),
@@ -79,6 +81,7 @@ func TestEndToEndHTMLRoundTripAndEPUB(t *testing.T) {
 		md2engine.NewHTMLConverter(runner),
 		md2engine.NewEPUBConverter(runner),
 		markitdownengine.New(),
+		imageconv.New(),
 		picker,
 		filesystem.NewWriter(),
 		config.NewStoreAt(filepath.Join(dir, "config.json")),
@@ -132,6 +135,7 @@ func TestEndToEndMarkdownToPDF(t *testing.T) {
 		md2engine.NewHTMLConverter(runner),
 		md2engine.NewEPUBConverter(runner),
 		markitdownengine.New(),
+		imageconv.New(),
 		picker,
 		filesystem.NewWriter(),
 		config.NewStoreAt(filepath.Join(dir, "config.json")),

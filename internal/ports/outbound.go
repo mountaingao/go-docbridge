@@ -45,6 +45,22 @@ type ToMarkdownConverter interface {
 	ConvertFromFile(ctx context.Context, filePath string) (ConversionOutput, error)
 }
 
+// ImageOptions 是图片转换的可选参数。
+type ImageOptions struct {
+	// Format 是目标格式：png、jpg 或 webp。
+	Format string
+	// Width/Height 是目标像素尺寸，为 0 时按原始比例推导。
+	Width  int
+	Height int
+	// Scale 是按原图倍数缩放，0 或 1 表示不缩放。
+	Scale float64
+}
+
+// ImageConverter 将单个图片文件转换为目标格式并返回产物字节。
+type ImageConverter interface {
+	ConvertImage(ctx context.Context, filePath string, opts ImageOptions) (ConversionOutput, error)
+}
+
 // FileFilter 描述对话框中的文件类型过滤器。
 type FileFilter struct {
 	DisplayName string

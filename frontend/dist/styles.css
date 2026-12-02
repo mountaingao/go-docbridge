@@ -451,6 +451,47 @@ textarea:focus-visible {
   outline-offset: 1px;
 }
 
+/* 三段式分段选择器（图片格式） */
+.segmented.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* 输出尺寸输入 */
+.size-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.size-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.size-row input {
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--text);
+}
+
+.size-row input::placeholder {
+  color: #a1a1a6;
+}
+
+.size-row input:focus-visible {
+  outline: 2px solid rgba(0, 113, 227, 0.35);
+  outline-offset: 0;
+}
+
 /* 路径选择 */
 .path-row {
   display: flex;
@@ -550,6 +591,7 @@ textarea:focus-visible {
 
 /* 文件选择区 */
 .dropzone {
+  --wails-drop-target: drop;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -567,6 +609,13 @@ textarea:focus-visible {
 .dropzone:hover {
   border-color: var(--accent);
   background: #fbfdff;
+}
+
+/* 拖动文件悬停在可放置区域（Wails 自动添加该类） */
+.dropzone.wails-drop-target-active {
+  border-color: var(--accent);
+  border-style: solid;
+  background: #f0f7ff;
 }
 
 .dz-icon {

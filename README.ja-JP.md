@@ -2,7 +2,7 @@
 
 # DocBridge
 
-**ローカル完結・プライバシー重視の Markdown ↔ Word / PDF / HTML / EPUB 変換ツール**
+**ローカル完結・プライバシー重視の Markdown・文書・画像 変換ツール**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja-JP.md) · [Deutsch](README.de-DE.md)
 
@@ -13,12 +13,13 @@
 
 </div>
 
-DocBridge は Go + Wails v2 で作られた単体ファイルのデスクトップアプリです。AI が生成した Markdown を読みやすい Word / PDF / HTML / EPUB に変換し、既存のオフィス文書を Markdown に逆変換します。変換はすべて手元の PC で完結し、アップロードもアカウントも不要、テレメトリも一切ありません。
+DocBridge は Go + Wails v2 で作られた単体ファイルのデスクトップアプリです。AI が生成した Markdown を読みやすい Word / PDF / HTML / EPUB に変換し、既存のオフィス文書を Markdown に逆変換します。さらに SVG / PNG / JPG / WebP 画像の変換にも対応します。変換はすべて手元の PC で完結し、アップロードもアカウントも不要、テレメトリも一切ありません。
 
 ## 特長
 
 - **Markdown → Word / PDF / HTML / EPUB**：見出し、リスト、表、コードブロック、リンクを保持し、Mermaid 図は画像として埋め込みます。
 - **文書 → Markdown**：Word、PDF、PowerPoint、Excel、HTML、EPUB、CSV に対応。
+- **画像変換**：SVG → PNG（ローカルの Chrome / Edge で描画し、透過を保持）、PNG / JPG / WebP の相互変換。幅・高さ・倍率を指定でき、フォルダ単位の一括変換にも対応。結果は元画像と同じフォルダに保存されます。
 - **図に強い**：`mermaid` ブロックはローカルの Chrome / Edge で描画して画像として挿入します。
 - **Word のレイアウト改善**：表は本文幅いっぱいに広げ、内容に応じて列幅を配分。図は見出しと同じページに収まります。
 - **賢いファイル名**：ファイル名は文書タイトル（Front Matter の `title`、最初の見出し、Setext 見出し）から生成し、同名ファイルには連番を付加します。
@@ -32,10 +33,12 @@ DocBridge は Go + Wails v2 で作られた単体ファイルのデスクトッ�
 | --- | --- |
 | Markdown → | Word `.docx`、PDF `.pdf`、HTML `.html`、EPUB `.epub` |
 | → Markdown | Word `.docx`、PDF `.pdf`、PowerPoint `.pptx`、Excel `.xlsx` / `.xls`、HTML `.html` / `.htm`、EPUB `.epub`、CSV `.csv` |
+| 画像 | SVG `.svg` → PNG `.png`、PNG `.png`・JPG `.jpg`・WebP `.webp` の相互変換 |
 
 制限事項：
 
 - PDF は**テキストレイヤー**のみ抽出します。スキャン画像だけの PDF はテキストが無く、OCR は搭載していません。
+- SVG の描画にはローカルの Chrome / Chromium / Edge が必要です。無い場合は描画できない旨を表示します。
 - 暗号化・パスワード保護された文書には対応していません。
 - リモート画像（`http(s)://`）はダウンロードせず、ローカル画像のみ埋め込みます。
 
@@ -68,6 +71,13 @@ Mermaid 図を描画するには Chrome / Chromium / Edge をインストール�
 1. 「文書 → Markdown」タブを開きます。
 2. ファイルを選択し、「Markdown に変換」をクリックします。保存先フォルダが設定されていれば直接保存され、未設定なら保存先を選びます。
 
+**画像変換**
+
+1. 「画像変換」タブを開き、画像ファイルを 1 つ選ぶか、「フォルダを選択」で一括変換します（サブフォルダは対象外）。
+2. 出力形式（PNG / JPG / WebP）を選びます。SVG → PNG は透過を保持します。
+3. 任意で幅・高さ・倍率を指定します。空欄なら元のサイズ、片方だけなら縦横比を保って拡大縮小し、倍率はその結果に掛かります。
+4. 「変換」をクリックすると、元画像と同じフォルダに保存され、同名の場合は連番が付きます。
+
 ## ソースからビルド
 
 必要なもの：Go 1.25 以上、[Wails CLI v2](https://wails.io/docs/gettingstarted/installation)、WebView2 ランタイム。
@@ -89,7 +99,7 @@ wails build -platform windows/amd64
 
 ### バージョン管理
 
-`VERSION` が唯一のバージョン情報源です（現在 `0.9.0`）。アプリに埋め込まれ（ステータスバーに表示）、`wails.json` にも同期されて exe / インストーラーのバージョンになります。`build.ps1` はビルドごとにパッチ番号を +1 します：
+`VERSION` が唯一のバージョン情報源です（現在 `0.9.4`）。アプリに埋め込まれ（ステータスバーに表示）、`wails.json` にも同期されて exe / インストーラーのバージョンになります。`build.ps1` はビルドごとにパッチ番号を +1 します：
 
 ```powershell
 .\build.ps1                 # x.y.z -> x.y.(z+1) で DocBridge.exe をビルド
@@ -121,12 +131,13 @@ DocBridge はヘキサゴナル（ポート＆アダプター）構成で、変�
 ```
 internal/domain      ユースケース：変換フロー、検証、既定ファイル名
 internal/ports       出力ポート（コンバーター、ダイアログ、書き込み、設定）
-internal/engines     アダプター：md2（CLI）と markitdown（純 Go）
+internal/engines     アダプター：md2（CLI）、markitdown（純 Go）、imageconv（SVG 描画 + ビットマップ変換）
 internal/adapters    Wails バインディング、ネイティブダイアログ、ファイルシステム、設定保存
 ```
 
 - `domain` は Wails や特定エンジンを import しません。
 - `md2` は `os/exec` 経由の CLI として、`markitdown` はライブラリとして利用します。
+- `imageconv` は SVG をヘッドレスの Chrome / Edge でスクリーンショットし、ビットマップは純 Go で変換します。WebP は `gen2brain/webp`（CGo 不要）を使用します。
 - 生成した `.docx` は後処理で表の列幅を整え、図を見出しと同じページに保ちます。
 
 ## プライバシー
@@ -160,6 +171,7 @@ DocBridge は以下の優れたオープンソースプロジェクトに支え�
 | [Chroma](https://github.com/alecthomas/chroma) | 生成文書のシンタックスハイライト | MIT |
 | [PDFium / go-pdfium](https://github.com/klippa-app/go-pdfium) | PDF テキスト抽出（WASM 版） | MIT / BSD-3-Clause |
 | [Excelize](https://github.com/xuri/excelize) | markitdown が使う Excel 解析 | BSD-3-Clause |
+| [gen2brain/webp](https://github.com/gen2brain/webp) | WebP 画像のエンコード/デコード（CGo 不要） | MIT |
 
 フォント、アイコン、図の描画はシステムの WebView2 / Chrome エンジンに依存します。依存関係の全量は `go.sum` を、ライセンス全文は各プロジェクトのリポジトリを参照してください。
 

@@ -17,6 +17,7 @@ import (
 	"docbridge/internal/adapters/filesystem"
 	wailsadapter "docbridge/internal/adapters/wails"
 	"docbridge/internal/domain"
+	"docbridge/internal/engines/imageconv"
 	markitdownengine "docbridge/internal/engines/markitdown"
 	md2engine "docbridge/internal/engines/md2"
 )
@@ -46,6 +47,7 @@ func main() {
 		md2engine.NewHTMLConverter(md2Runner),
 		md2engine.NewEPUBConverter(md2Runner),
 		toMarkdown,
+		imageconv.New(),
 		wailsadapter.NewDialogs(),
 		filesystem.NewWriter(),
 		config.NewStore(),
@@ -65,9 +67,14 @@ func main() {
 		DisableResize:    false,
 		AssetServer:      &assetserver.Options{Assets: assets},
 		BackgroundColour: &options.RGBA{R: 245, G: 246, B: 248, A: 1},
-		OnStartup:        lifecycle.Startup,
-		OnDomReady:       lifecycle.DomReady,
-		Bind:             []interface{}{app},
+		// 允许把文件/目录拖进窗口。注意不要设置 DisableWebViewDrop：
+		// 它会调用 AllowExternalDrag(false)，导致外部拖拽被整体禁用，拖放功能失效。
+		DragAndDrop: &options.DragAndDrop{
+			EnableFileDrop: true,
+		},
+		OnStartup:  lifecycle.Startup,
+		OnDomReady: lifecycle.DomReady,
+		Bind:       []interface{}{app},
 	}
 	if logFile != nil {
 		appOptions.Logger = logger.NewFileLogger(logFile.Name())

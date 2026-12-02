@@ -104,7 +104,7 @@ func (f *fakeProbe) Probe(context.Context) []ports.EngineInfo { return f.infos }
 
 func newTestService(t *testing.T, docx, pdf *fakeDocumentConverter, toMD *fakeToMarkdown, picker *fakePicker, writer *fakeWriter, settings *fakeSettings, probes ...ports.EngineProbe) *Service {
 	t.Helper()
-	service := NewService(docx, pdf, &fakeDocumentConverter{}, &fakeDocumentConverter{}, toMD, picker, writer, settings, probes...)
+	service := NewService(docx, pdf, &fakeDocumentConverter{}, &fakeDocumentConverter{}, toMD, nil, picker, writer, settings, probes...)
 	service.now = func() time.Time { return time.Date(2026, 11, 26, 15, 30, 12, 0, time.Local) }
 	return service
 }
@@ -205,7 +205,7 @@ func TestConvertMarkdownToHTMLAndEPUB(t *testing.T) {
 	service := NewService(
 		&fakeDocumentConverter{}, &fakeDocumentConverter{},
 		htmlConverter, epubConverter,
-		&fakeToMarkdown{}, picker, writer, settings,
+		&fakeToMarkdown{}, nil, picker, writer, settings,
 	)
 
 	if _, err := service.ConvertMarkdown(context.Background(), MarkdownRequest{Markdown: "# 页面", Format: FormatHTML}); err != nil {

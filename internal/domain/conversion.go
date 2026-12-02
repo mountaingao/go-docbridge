@@ -54,6 +54,7 @@ type Service struct {
 	html     ports.MarkdownToHTMLConverter
 	epub     ports.MarkdownToEPUBConverter
 	toMD     ports.ToMarkdownConverter
+	images   ports.ImageConverter
 	picker   ports.FilePicker
 	writer   ports.FileWriter
 	settings ports.SettingsStore
@@ -68,6 +69,7 @@ func NewService(
 	html ports.MarkdownToHTMLConverter,
 	epub ports.MarkdownToEPUBConverter,
 	toMD ports.ToMarkdownConverter,
+	images ports.ImageConverter,
 	picker ports.FilePicker,
 	writer ports.FileWriter,
 	settings ports.SettingsStore,
@@ -79,6 +81,7 @@ func NewService(
 		html:     html,
 		epub:     epub,
 		toMD:     toMD,
+		images:   images,
 		picker:   picker,
 		writer:   writer,
 		settings: settings,

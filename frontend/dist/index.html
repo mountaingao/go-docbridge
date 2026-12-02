@@ -40,6 +40,7 @@
     <nav class="tabs" role="tablist">
       <button class="tab is-active" role="tab" data-panel="forward" data-i18n="nav.forward">Markdown → 文档</button>
       <button class="tab" role="tab" data-panel="reverse" data-i18n="nav.reverse">文档 → Markdown</button>
+      <button class="tab" role="tab" data-panel="image" data-i18n="nav.image">图片转换</button>
     </nav>
 
     <main class="content">
@@ -124,6 +125,68 @@
 
         <button class="btn primary" id="convertReverse" type="button">
           <span class="spinner" hidden></span><span class="label" data-i18n="action.reverse">转换为 Markdown</span>
+        </button>
+      </section>
+
+      <section class="panel" id="panel-image" role="tabpanel" hidden>
+        <button class="dropzone" id="pickImage" type="button">
+          <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <circle cx="9" cy="10" r="1.6" />
+            <path d="M4 18l5-5 4 4 3-3 4 4" />
+          </svg>
+          <span class="dz-title" id="imageName" data-i18n="image.pickTitle">选择一个图片文件</span>
+          <span class="dz-sub" id="imageSub" data-i18n="image.pickSub">支持 SVG、PNG、JPG、WebP；也可选择整个目录批量转换</span>
+        </button>
+
+        <div class="grid">
+          <div class="card">
+            <span class="field-label" data-i18n="image.format">目标格式</span>
+            <div class="segmented three" id="imageFormat">
+              <label class="segment">
+                <input type="radio" name="imageFormat" value="png" checked />
+                <span class="segment-body"><strong>PNG</strong><small>.png</small></span>
+              </label>
+              <label class="segment">
+                <input type="radio" name="imageFormat" value="jpg" />
+                <span class="segment-body"><strong>JPG</strong><small>.jpg</small></span>
+              </label>
+              <label class="segment">
+                <input type="radio" name="imageFormat" value="webp" />
+                <span class="segment-body"><strong>WebP</strong><small>.webp</small></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="field-label"><span data-i18n="image.size">输出尺寸</span><em data-i18n="image.optional">可选</em></span>
+            <div class="size-row">
+              <label>
+                <span data-i18n="image.width">宽</span>
+                <input id="imageWidth" type="number" min="1" step="1" data-i18n-placeholder="image.auto" placeholder="自动" />
+              </label>
+              <label>
+                <span data-i18n="image.height">高</span>
+                <input id="imageHeight" type="number" min="1" step="1" data-i18n-placeholder="image.auto" placeholder="自动" />
+              </label>
+              <label>
+                <span data-i18n="image.scale">倍率</span>
+                <input id="imageScale" type="number" min="0.1" step="0.1" data-i18n-placeholder="image.auto" placeholder="自动" />
+              </label>
+            </div>
+            <p class="field-hint" data-i18n="image.sizeHint">留空保持原始尺寸；只填宽或高时按比例缩放；倍率会在此基础上叠加。</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="path-row">
+            <button class="btn ghost" id="pickImageDir" type="button" data-i18n="image.pickDir">选择整个目录</button>
+          </div>
+          <p class="field-hint" data-i18n="image.hint">结果保存在源图片所在目录，同名文件自动追加序号。</p>
+        </div>
+
+        <button class="btn primary" id="convertImage" type="button">
+          <span class="spinner" hidden></span><span class="label" data-i18n="action.image">开始转换</span>
         </button>
       </section>
     </main>

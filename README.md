@@ -2,7 +2,7 @@
 
 # DocBridge
 
-**A local, privacy-first document converter for Markdown ↔ Word / PDF / HTML / EPUB**
+**A local, privacy-first converter for Markdown, documents and images**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja-JP.md) · [Deutsch](README.de-DE.md)
 
@@ -13,12 +13,13 @@
 
 </div>
 
-DocBridge is a single-file desktop app built with Go + Wails v2. It turns AI-generated Markdown into clean Word / PDF / HTML / EPUB documents, and converts existing office documents back into Markdown. Everything runs on your machine — no upload, no account, no telemetry.
+DocBridge is a single-file desktop app built with Go + Wails v2. It turns AI-generated Markdown into clean Word / PDF / HTML / EPUB documents, converts existing office documents back into Markdown, and converts SVG / PNG / JPG / WebP images. Everything runs on your machine — no upload, no account, no telemetry.
 
 ## Features
 
 - **Markdown → Word / PDF / HTML / EPUB** — headings, lists, tables, code blocks and links are preserved; Mermaid diagrams are rendered as images.
 - **Documents → Markdown** — Word, PDF, PowerPoint, Excel, HTML, EPUB and CSV are supported.
+- **Image conversion** — SVG to PNG rendered by local Chrome / Edge with transparency preserved; PNG / JPG / WebP interconversion with optional width, height or scale, plus whole-folder batch conversion. Results are written next to the source image.
 - **Mermaid & diagram friendly** — fenced `mermaid` blocks are rasterized with your local Chrome / Edge and embedded in the document.
 - **Better Word layout** — tables are expanded to the full text width with content-aware column widths, and diagrams stay on the same page as their heading.
 - **Smart file names** — names default to the Markdown document title (front matter `title`, first heading, or Setext title); duplicates get a numeric suffix.
@@ -32,10 +33,12 @@ DocBridge is a single-file desktop app built with Go + Wails v2. It turns AI-gen
 | --- | --- |
 | Markdown → | Word `.docx`, PDF `.pdf`, HTML `.html`, EPUB `.epub` |
 | → Markdown | Word `.docx`, PDF `.pdf`, PowerPoint `.pptx`, Excel `.xlsx` / `.xls`, HTML `.html` / `.htm`, EPUB `.epub`, CSV `.csv` |
+| Images | SVG `.svg` → PNG `.png`; PNG `.png`, JPG `.jpg` and WebP `.webp` interconversion |
 
 Limitations:
 
 - PDF import extracts the **text layer** only — scanned / image-only PDFs have no text to extract, and OCR is not included.
+- SVG rendering requires Chrome / Chromium / Edge; without a browser the app reports that it cannot render.
 - Encrypted or password-protected files are not supported.
 - Remote images (`http(s)://`) are not downloaded; only local images are embedded.
 
@@ -68,6 +71,13 @@ For Mermaid rendering, install Chrome / Chromium / Edge. Without it, diagrams fa
 1. Open the **Document → Markdown** tab.
 2. Choose a document and click **Convert to Markdown**: if a default save folder is set, the result is saved there directly; otherwise pick where to save.
 
+**Image conversion**
+
+1. Open the **Image conversion** tab and choose a single image, or click **Choose a folder** for batch conversion (subfolders are not scanned).
+2. Pick the target format (PNG / JPG / WebP); SVG to PNG keeps transparency.
+3. Optionally set width, height or scale: leave blank to keep the original size, setting one side scales proportionally, and scale multiplies the result.
+4. Click **Convert** — results are written next to the source image, with a numeric suffix on name clashes.
+
 ## Build from source
 
 Prerequisites: Go 1.25+, [Wails CLI v2](https://wails.io/docs/gettingstarted/installation), WebView2 runtime.
@@ -89,7 +99,7 @@ The binary is written to `build/bin/DocBridge.exe`. The frontend is plain HTML/C
 
 ### Versioning
 
-`VERSION` is the single source of truth (currently `0.9.0`). It is embedded into the app (shown in the status bar) and synced to `wails.json` for the exe/installer metadata. `build.ps1` bumps the patch number on every build:
+`VERSION` is the single source of truth (currently `0.9.4`). It is embedded into the app (shown in the status bar) and synced to `wails.json` for the exe/installer metadata. `build.ps1` bumps the patch number on every build:
 
 ```powershell
 .\build.ps1                 # x.y.z -> x.y.(z+1), builds DocBridge.exe
@@ -121,12 +131,13 @@ DocBridge follows a hexagonal (ports and adapters) design so conversion engines 
 ```
 internal/domain      use cases: conversion flow, validation, default file names
 internal/ports       outbound interfaces (converters, dialogs, writer, settings)
-internal/engines     adapters: md2 (CLI) and markitdown (pure Go)
+internal/engines     adapters: md2 (CLI), markitdown (pure Go) and imageconv (SVG rendering + bitmap codecs)
 internal/adapters    Wails bindings, native dialogs, file system, config store
 ```
 
 - `domain` never imports Wails or any engine.
 - `md2` is used as a CLI through `os/exec`; `markitdown` is embedded as a library.
+- `imageconv` screenshots SVG through headless Chrome / Edge, while bitmaps are encoded in pure Go; WebP uses `gen2brain/webp` (no CGo).
 - The generated `.docx` is post-processed once to improve table widths and keep diagrams with their headings.
 
 ## Privacy
@@ -160,6 +171,7 @@ DocBridge stands on the shoulders of excellent open-source projects:
 | [Chroma](https://github.com/alecthomas/chroma) | Syntax highlighting in generated documents | MIT |
 | [PDFium / go-pdfium](https://github.com/klippa-app/go-pdfium) | PDF text extraction (WASM build) | MIT / BSD-3-Clause |
 | [Excelize](https://github.com/xuri/excelize) | Excel parsing used by markitdown | BSD-3-Clause |
+| [gen2brain/webp](https://github.com/gen2brain/webp) | WebP image encoding/decoding (CGo-free) | MIT |
 
 Fonts, icons and diagram rendering rely on the system WebView2 / Chrome engine. See `go.sum` for the full dependency list and each project's repository for the complete license text.
 

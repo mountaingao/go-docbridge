@@ -127,6 +127,26 @@ type ConvertDocumentDTO struct {
 	InputPath string `json:"inputPath"`
 }
 
+// ConvertImageDTO 是图片转换的请求。
+type ConvertImageDTO struct {
+	InputPath string  `json:"inputPath"`
+	Format    string  `json:"format"`
+	Width     int     `json:"width"`
+	Height    int     `json:"height"`
+	Scale     float64 `json:"scale"`
+}
+
+// ImageResultDTO 是图片转换的结果，批量时包含多个产物路径。
+type ImageResultDTO struct {
+	OutputPaths  []string `json:"outputPaths"`
+	OutputDir    string   `json:"outputDir"`
+	Format       string   `json:"format"`
+	Count        int      `json:"count"`
+	Warnings     []string `json:"warnings"`
+	ErrorCode    string   `json:"errorCode,omitempty"`
+	ErrorMessage string   `json:"errorMessage,omitempty"`
+}
+
 // ResultDTO 是一次转换的结果。
 type ResultDTO struct {
 	Canceled   bool     `json:"canceled"`
@@ -178,6 +198,61 @@ func (a *App) PickDocument() (PickedFileDTO, error) {
 		return PickedFileDTO{}, err
 	}
 	return PickedFileDTO{Path: picked.Path, Name: picked.Name, Size: picked.Size}, nil
+}
+
+// PickImageFile 打开文件选择框，返回待转换的图片文件。
+func (a *App) PickImageFile() (PickedFileDTO, error) {
+	picked, err := a.svc.PickImageFile(a.ctx)
+	if err != nil {
+		return PickedFileDTO{}, err
+	}
+	return PickedFileDTO{Path: picked.Path, Name: picked.Name, Size: picked.Size}, nil
+}
+
+// PickImageDirectory 打开目录选择框，返回包含图片的目录。
+func (a *App) PickImageDirectory() (PickedFileDTO, error) {
+	picked, err := a.svc.PickImageDirectory(a.ctx)
+	if err != nil {
+		return PickedFileDTO{}, err
+	}
+	return PickedFileDTO{Path: picked.Path, Name: picked.Name, Size: picked.Size}, nil
+}
+
+// ConvertImage 转换单个图片或整个目录中的图片，产物写入源文件所在目录。
+func (a *App) ConvertImage(req ConvertImageDTO) (dto ImageResultDTO, err error) {
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			log.Printf("panic in ConvertImage: %v\n%s", recovered, debug.Stack())
+			dto = ImageResultDTO{ErrorCode: "conversionFailed", ErrorMessage: fmt.Sprint(recovered)}
+			err = nil
+		}
+	}()
+
+	ctx, cancel := context.WithTimeout(a.ctx, conversionTimeout)
+	defer cancel()
+
+	log.Printf("convert image: %s -> %s (%dx%d scale=%.2f)", req.InputPath, req.Format, req.Width, req.Height, req.Scale)
+	result, convErr := a.svc.ConvertImage(ctx, domain.ImageRequest{
+		InputPath: req.InputPath,
+		Format:    domain.ImageFormat(req.Format),
+		Width:     req.Width,
+		Height:    req.Height,
+		Scale:     req.Scale,
+	})
+	if convErr != nil {
+		log.Printf("convert image failed: %v", convErr)
+		return ImageResultDTO{ErrorCode: errorCode(convErr), ErrorMessage: convErr.Error()}, nil
+	}
+
+	dto = ImageResultDTO{
+		OutputPaths: result.OutputPaths,
+		OutputDir:   result.OutputDir,
+		Format:      string(result.Format),
+		Count:       result.Count,
+		Warnings:    result.Warnings,
+	}
+	log.Printf("convert image done: %d file(s) in %s", dto.Count, dto.OutputDir)
+	return dto, nil
 }
 
 // ConvertMarkdown 执行 Markdown → Word/PDF：已设置保存目录时直接落盘，
@@ -269,6 +344,16 @@ func errorCode(err error) string {
 		return "noTextLayer"
 	case errors.Is(err, domain.ErrEmptyOutput):
 		return "emptyOutput"
+	case errors.Is(err, domain.ErrUnsupportedImage):
+		return "unsupportedImage"
+	case errors.Is(err, domain.ErrUnsupportedImageFormat):
+		return "unsupportedImageFormat"
+	case errors.Is(err, domain.ErrInvalidImageSize):
+		return "invalidImageSize"
+	case errors.Is(err, domain.ErrImageSourceNotFound):
+		return "imageSourceNotFound"
+	case errors.Is(err, domain.ErrNoImagesInDir):
+		return "noImagesInDir"
 	default:
 		return "conversionFailed"
 	}

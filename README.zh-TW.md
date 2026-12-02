@@ -2,7 +2,7 @@
 
 # DocBridge
 
-**本機優先、重視隱私的 Markdown ↔ Word / PDF / HTML / EPUB 文件轉換工具**
+**本機優先、重視隱私的 Markdown、文件與圖片轉換工具**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja-JP.md) · [Deutsch](README.de-DE.md)
 
@@ -13,12 +13,13 @@
 
 </div>
 
-DocBridge 是一套以 Go + Wails v2 撰寫的單檔桌面應用程式。它能將 AI 產出的 Markdown 轉成整潔的 Word / PDF / HTML / EPUB，也能把既有的辦公文件反向擷取為 Markdown。所有轉換都在本機完成——不上傳、不需要帳號、不蒐集任何資料。
+DocBridge 是一套以 Go + Wails v2 撰寫的單檔桌面應用程式。它能將 AI 產出的 Markdown 轉成整潔的 Word / PDF / HTML / EPUB，也能把既有的辦公文件反向擷取為 Markdown，還能轉換 SVG / PNG / JPG / WebP 圖片。所有轉換都在本機完成——不上傳、不需要帳號、不蒐集任何資料。
 
 ## 功能特色
 
 - **Markdown → Word / PDF / HTML / EPUB**：標題、清單、表格、程式碼區塊、超連結都會保留，Mermaid 圖表會算繪成圖片插入文件。
 - **文件 → Markdown**：支援 Word、PDF、PowerPoint、Excel、HTML、EPUB 與 CSV。
+- **圖片轉換**：SVG 轉 PNG（本機 Chrome / Edge 算繪，保留透明背景），PNG / JPG / WebP 互轉；可指定寬高或倍率，支援整個目錄批次轉換，產物儲存在來源圖片所在目錄。
 - **對圖表友善**：`mermaid` 區塊會呼叫本機 Chrome / Edge 算繪，並以圖片形式嵌入。
 - **更好的 Word 排版**：表格鋪滿正文寬度並依內容分配欄寬，圖表會和它的標題留在同一頁。
 - **智慧檔名**：檔名優先取文件標題（Front Matter 的 `title`、第一個標題或 Setext 標題），同名檔案自動加序號。
@@ -32,10 +33,12 @@ DocBridge 是一套以 Go + Wails v2 撰寫的單檔桌面應用程式。它能�
 | --- | --- |
 | Markdown → | Word `.docx`、PDF `.pdf`、HTML `.html`、EPUB `.epub` |
 | → Markdown | Word `.docx`、PDF `.pdf`、PowerPoint `.pptx`、Excel `.xlsx` / `.xls`、HTML `.html` / `.htm`、EPUB `.epub`、CSV `.csv` |
+| 圖片 | SVG `.svg` → PNG `.png`；PNG `.png`、JPG `.jpg`、WebP `.webp` 互轉 |
 
 限制說明：
 
 - PDF 只擷取**文字層**，掃描檔 / 純圖片 PDF 沒有可擷取的文字，本工具不含 OCR。
+- SVG 算繪依賴本機 Chrome / Chromium / Edge；缺少瀏覽器時會提示無法算繪。
 - 不支援加密或設有密碼的文件。
 - 不下載遠端圖片（`http(s)://`），只嵌入本機圖片。
 
@@ -68,6 +71,13 @@ DocBridge 是一套以 Go + Wails v2 撰寫的單檔桌面應用程式。它能�
 1. 開啟「文件 → Markdown」分頁。
 2. 選擇檔案，點擊「轉換為 Markdown」：已設定預設儲存資料夾時直接儲存，否則選擇儲存位置。
 
+**圖片轉換**
+
+1. 開啟「圖片轉換」分頁，選擇單一圖片檔案，或點擊「選擇整個目錄」批次轉換（不遞迴子目錄）。
+2. 選擇目標格式（PNG / JPG / WebP）；SVG 轉 PNG 會保留透明背景。
+3. 可選填寬、高或倍率：留空保持原始尺寸，只填一邊時按比例縮放，倍率會在結果上疊加。
+4. 點擊「開始轉換」，產物寫入來源圖片所在目錄，同名檔案自動追加序號。
+
 ## 從原始碼建置
 
 需要 Go 1.25+、[Wails CLI v2](https://wails.io/docs/gettingstarted/installation) 與 WebView2 執行階段。
@@ -89,7 +99,7 @@ wails build -platform windows/amd64
 
 ### 版本號管理
 
-`VERSION` 是唯一的版本來源（目前 `0.9.0`），會內嵌進程式（顯示在底部狀態列），並同步到 `wails.json` 作為 exe / 安裝程式的版本資訊。`build.ps1` 每次建置自動將尾數 +1：
+`VERSION` 是唯一的版本來源（目前 `0.9.4`），會內嵌進程式（顯示在底部狀態列），並同步到 `wails.json` 作為 exe / 安裝程式的版本資訊。`build.ps1` 每次建置自動將尾數 +1：
 
 ```powershell
 .\build.ps1                 # 版本 x.y.z -> x.y.(z+1)，編譯 DocBridge.exe
@@ -121,12 +131,13 @@ DocBridge 採用六角形（連接埠與適配器）架構，轉換引擎可替�
 ```
 internal/domain      用例：轉換流程、驗證、預設檔名
 internal/ports       出站介面（轉換器、對話框、寫檔、設定）
-internal/engines     適配器：md2（CLI）與 markitdown（純 Go）
+internal/engines     適配器：md2（CLI）、markitdown（純 Go）與 imageconv（SVG 算繪 + 位圖編解碼）
 internal/adapters    Wails 綁定、原生對話框、檔案系統、設定儲存
 ```
 
 - `domain` 不匯入 Wails 或任何具體引擎。
 - `md2` 透過 `os/exec` 以 CLI 方式呼叫；`markitdown` 以內嵌函式庫方式使用。
+- `imageconv` 對 SVG 呼叫無介面 Chrome / Edge 截圖，位圖則由純 Go 編解碼；WebP 使用 `gen2brain/webp`（無 CGo）。
 - 產生的 `.docx` 會做一次後處理，最佳化表格欄寬並讓圖表與標題保持同頁。
 
 ## 隱私
@@ -160,6 +171,7 @@ DocBridge 仰賴這些優秀的開源專案：
 | [Chroma](https://github.com/alecthomas/chroma) | 產生文件中的程式碼高亮 | MIT |
 | [PDFium / go-pdfium](https://github.com/klippa-app/go-pdfium) | PDF 文字擷取（WASM 版本） | MIT / BSD-3-Clause |
 | [Excelize](https://github.com/xuri/excelize) | markitdown 使用的 Excel 解析 | BSD-3-Clause |
+| [gen2brain/webp](https://github.com/gen2brain/webp) | WebP 圖片編解碼（無 CGo） | MIT |
 
 字型、圖示與圖表算繪依賴系統的 WebView2 / Chrome 引擎。完整相依清單見 `go.sum`，各專案倉庫中有完整的授權條文。
 

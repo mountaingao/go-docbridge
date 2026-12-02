@@ -14,6 +14,10 @@ export function ConvertDocument(arg1) {
   return window['go']['wails']['App']['ConvertDocument'](arg1);
 }
 
+export function ConvertImage(arg1) {
+  return window['go']['wails']['App']['ConvertImage'](arg1);
+}
+
 export function ConvertMarkdown(arg1) {
   return window['go']['wails']['App']['ConvertMarkdown'](arg1);
 }
@@ -24,4 +28,12 @@ export function GetBootstrap() {
 
 export function PickDocument() {
   return window['go']['wails']['App']['PickDocument']();
+}
+
+export function PickImageDirectory() {
+  return window['go']['wails']['App']['PickImageDirectory']();
+}
+
+export function PickImageFile() {
+  return window['go']['wails']['App']['PickImageFile']();
 }
