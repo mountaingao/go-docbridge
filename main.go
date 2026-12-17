@@ -29,6 +29,10 @@ var assets embed.FS
 var versionFile string
 
 func main() {
+	// Windows GUI 进程没有控制台，必须先修好标准流句柄，否则内嵌的 PDFium
+	// WebAssembly 运行时无法实例化，所有 PDF 解析都会失败。
+	ensureStdio()
+
 	// 日志写入用户缓存目录，窗口启动失败或转换崩溃时可用于排查。
 	logFile := openLogFile()
 	if logFile != nil {
@@ -85,6 +89,38 @@ func main() {
 		log.Fatal(err)
 	}
 	log.Printf("DocBridge exited")
+}
+
+// ensureStdio 保证 os.Stdout / os.Stderr 指向有效句柄。
+//
+// Wails 在 Windows 上以 -H windowsgui 构建，进程没有控制台，Go 预置的标准流
+// 句柄无效（Stat 报 "GetFileType /dev/stdout: The handle is invalid"）。
+// markitdown 解析 PDF 时使用 go-pdfium 的 WebAssembly 实现，它会把 os.Stdout /
+// os.Stderr 作为 wasm 标准流交给 wazero，而 wazero 建实例前会 Stat 这两个流，
+// 句柄无效就会直接导致 PDF 解析失败。这里把无效的标准流重定向到 NUL。
+func ensureStdio() {
+	stdoutOK := stdioValid(os.Stdout)
+	stderrOK := stdioValid(os.Stderr)
+	if stdoutOK && stderrOK {
+		return
+	}
+
+	devNull, err := os.OpenFile(os.DevNull, os.O_WRONLY, 0)
+	if err != nil {
+		return
+	}
+	if !stdoutOK {
+		os.Stdout = devNull
+	}
+	if !stderrOK {
+		os.Stderr = devNull
+	}
+}
+
+// stdioValid 判断标准流是否绑定了有效句柄。
+func stdioValid(f *os.File) bool {
+	_, err := f.Stat()
+	return err == nil
 }
 
 // openLogFile 在用户缓存目录下创建日志文件，失败时返回 nil（不影响启动）。

@@ -37,7 +37,7 @@ DocBridge 是一个用 Go + Wails v2 编写的单文件桌面应用。它把 AI 
 
 限制说明：
 
-- PDF 只提取**文本层**，扫描件 / 纯图片 PDF 没有可提取的文本，本工具不含 OCR。
+- PDF 提取**文本层**，按版面还原标题、列表、表格与代码块；文字之间的图表区域会按 144 DPI 渲染成 PNG 内嵌（data URI）。扫描件 / 纯图片 PDF 没有可提取的文本，本工具不含 OCR。
 - SVG 渲染依赖本机 Chrome / Chromium / Edge；缺少浏览器时会提示无法渲染。
 - 不支持加密或带密码的文档。
 - 不下载远程图片（`http(s)://`），只嵌入本地图片。
@@ -150,7 +150,7 @@ DocBridge 会把日志写入 `%LOCALAPPDATA%\DocBridge\logs\docbridge.log`（包
 
 - 已设置默认保存目录时，点击转换会**直接保存**到该目录（同名文件自动加序号）；未设置时才弹出保存对话框。
 - PDF 在本机渲染：含 Mermaid 图表时使用无头 Chrome / Chromium / Edge，普通文档使用纯 Go 渲染器（无需浏览器）。
-- PDF 导入只提取文本层，不含 OCR。
+- PDF 导入提取文本层，图表渲染成 PNG 内嵌；不含 OCR。
 
 ## 使用协议
 
@@ -166,7 +166,7 @@ DocBridge 离不开这些优秀的开源项目：
 | --- | --- | --- |
 | [Wails v2](https://github.com/wailsapp/wails) | 桌面外壳（Go + WebView2） | MIT |
 | [md2](https://github.com/rapatao/md2) | Markdown → DOCX / PDF / HTML / EPUB 引擎 | MIT |
-| [markitdown](https://github.com/conductor-oss/markitdown) | 文档 → Markdown 提取（Office、PDF、HTML、EPUB、CSV） | Apache-2.0 |
+| [markitdown](https://github.com/conductor-oss/markitdown) | 文档 → Markdown 提取（Office、HTML、EPUB、CSV） | Apache-2.0 |
 | [goldmark](https://github.com/yuin/goldmark) | md2 使用的 Markdown 解析器 | MIT |
 | [Chroma](https://github.com/alecthomas/chroma) | 生成文档中的代码高亮 | MIT |
 | [PDFium / go-pdfium](https://github.com/klippa-app/go-pdfium) | PDF 文本提取（WASM 版本） | MIT / BSD-3-Clause |

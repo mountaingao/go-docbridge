@@ -37,7 +37,7 @@ DocBridge is a single-file desktop app built with Go + Wails v2. It turns AI-gen
 
 Limitations:
 
-- PDF import extracts the **text layer** only — scanned / image-only PDFs have no text to extract, and OCR is not included.
+- PDF import extracts the **text layer** and restores headings, lists, tables and code blocks; figure areas between text lines are rendered to PNG at 144 DPI and embedded as data URIs. Scanned / image-only PDFs have no text to extract, and OCR is not included.
 - SVG rendering requires Chrome / Chromium / Edge; without a browser the app reports that it cannot render.
 - Encrypted or password-protected files are not supported.
 - Remote images (`http(s)://`) are not downloaded; only local images are embedded.
@@ -150,7 +150,7 @@ DocBridge writes a log file to `%LOCALAPPDATA%\DocBridge\logs\docbridge.log` (ap
 
 - When a default save folder is set, Convert writes **directly** into it (duplicate names get a numeric suffix); the save dialog only appears when no folder is set.
 - PDF output is rendered locally: documents with Mermaid diagrams use a headless Chrome / Chromium / Edge, plain documents use a pure-Go renderer (no browser required).
-- PDF import extracts the text layer only; OCR is not included.
+- PDF import extracts the text layer and embeds figures as PNG; OCR is not included.
 
 ## License
 

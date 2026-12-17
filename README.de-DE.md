@@ -37,7 +37,7 @@ DocBridge ist eine Desktop-Anwendung als einzelne Datei, gebaut mit Go und Wails
 
 Einschränkungen:
 
-- PDF-Import extrahiert nur die **Textebene** – gescannte bzw. reine Bild-PDFs enthalten keinen Text, OCR ist nicht enthalten.
+- PDF-Import extrahiert die **Textebene** und stellt Überschriften, Listen, Tabellen und Codeblöcke wieder her; Abbildungen zwischen Textzeilen werden mit 144 DPI als PNG gerendert und als Data-URI eingebettet. Gescannte bzw. reine Bild-PDFs enthalten keinen Text, OCR ist nicht enthalten.
 - SVG-Rendering erfordert Chrome / Chromium / Edge; ohne Browser meldet die App, dass nicht gerendert werden kann.
 - Verschlüsselte oder passwortgeschützte Dateien werden nicht unterstützt.
 - Remote-Bilder (`http(s)://`) werden nicht geladen; nur lokale Bilder werden eingebettet.
@@ -150,7 +150,7 @@ DocBridge schreibt ein Protokoll nach `%LOCALAPPDATA%\DocBridge\logs\docbridge.l
 
 - Ist ein Standardordner festgelegt, schreibt „Konvertieren“ **direkt** dorthin (gleiche Namen erhalten eine Nummer); der Speichern-Dialog erscheint nur, wenn kein Ordner festgelegt ist.
 - PDF wird lokal erzeugt: Dokumente mit Mermaid-Diagrammen über ein Headless-Chrome/Chromium/Edge, einfache Dokumente über einen reinen Go-Renderer (kein Browser nötig).
-- PDF-Import extrahiert nur die Textebene, kein OCR.
+- PDF-Import extrahiert die Textebene und bettet Abbildungen als PNG ein; kein OCR.
 
 ## Lizenz
 
